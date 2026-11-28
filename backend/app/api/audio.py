@@ -1,7 +1,11 @@
-"""AudioTruth - FastAPI Audio Upload and Authenticity Analysis Endpoints."""
+"""AudioTruth - FastAPI Audio Upload, Analysis, and Benchmark Sample Endpoints."""
 
+import csv
+from pathlib import Path
 from fastapi import APIRouter, File, HTTPException, UploadFile, status
+from fastapi.responses import FileResponse
 
+from backend.app.core.config import settings
 from backend.app.schemas.audio import (
     AnalysisResult,
     AudioCorruptedError,
@@ -101,3 +105,76 @@ async def analyze_audio(file: UploadFile = File(...)):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Audio analysis failed: {str(e)}",
         )
+
+
+@router.get(
+    "/samples",
+    summary="List curated benchmark audio samples",
+    description="Returns preloaded real human and AI-generated speech samples for immediate testing in the UI.",
+)
+async def list_benchmark_samples():
+    manifest_csv = settings.MANIFESTS_DIR / "dataset_manifest.csv"
+    if not manifest_csv.exists():
+        return {"samples": []}
+
+    samples = []
+    with open(manifest_csv, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for r in reader:
+            samples.append({
+                "file_id": r["file_id"],
+                "filename": r["filename"],
+                "label": r["label"],
+                "generator": r["generator"],
+                "duration_sec": float(r["duration_sec"]),
+                "dataset_source": r["dataset_source"],
+                "stream_url": f"/api/v1/audio/samples/{r['file_id']}/stream",
+                "analyze_url": f"/api/v1/audio/samples/{r['file_id']}/analyze",
+            })
+    return {"samples": samples}
+
+
+@router.get(
+    "/samples/{file_id}/stream",
+    summary="Stream benchmark audio sample",
+)
+async def stream_benchmark_sample(file_id: str):
+    manifest_csv = settings.MANIFESTS_DIR / "dataset_manifest.csv"
+    if not manifest_csv.exists():
+        raise HTTPException(status_code=404, detail="Manifest not found.")
+
+    with open(manifest_csv, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for r in reader:
+            if r["file_id"] == file_id:
+                file_path = settings.RAW_DATA_DIR / r["relative_path"]
+                if not file_path.exists():
+                    raise HTTPException(status_code=404, detail="Sample audio file not found on disk.")
+                media_type = "audio/mpeg" if file_path.suffix.lower() == ".mp3" else "audio/wav"
+                return FileResponse(path=file_path, media_type=media_type, filename=file_path.name)
+
+    raise HTTPException(status_code=404, detail=f"Sample '{file_id}' not found.")
+
+
+@router.post(
+    "/samples/{file_id}/analyze",
+    response_model=AnalysisResult,
+    summary="Analyze a curated benchmark sample directly",
+)
+async def analyze_benchmark_sample(file_id: str):
+    manifest_csv = settings.MANIFESTS_DIR / "dataset_manifest.csv"
+    if not manifest_csv.exists():
+        raise HTTPException(status_code=404, detail="Manifest not found.")
+
+    with open(manifest_csv, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for r in reader:
+            if r["file_id"] == file_id:
+                file_path = settings.RAW_DATA_DIR / r["relative_path"]
+                if not file_path.exists():
+                    raise HTTPException(status_code=404, detail="Sample audio file not found on disk.")
+                file_bytes = file_path.read_bytes()
+                result = audio_service.analyze_audio(file_bytes, file_path.name)
+                return result
+
+    raise HTTPException(status_code=404, detail=f"Sample '{file_id}' not found.")

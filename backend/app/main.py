@@ -1,8 +1,10 @@
 """AudioTruth - FastAPI Application Entrypoint."""
 
 import json
+from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
 
 from backend.app.api.audio import router as audio_router
 from backend.app.core.config import settings
@@ -15,7 +17,7 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-# Enable CORS for future frontend integration
+# Enable CORS for frontend integration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -27,16 +29,16 @@ app.add_middleware(
 # Mount API Routers
 app.include_router(audio_router)
 
+# Path to Byotone-inspired Frontend
+FRONTEND_HTML = settings.BASE_DIR / "frontend" / "index.html"
 
-@app.get("/", tags=["Health"])
+
+@app.get("/", response_class=HTMLResponse, tags=["Frontend"])
 async def root():
-    """Root health check endpoint."""
-    return {
-        "status": "healthy",
-        "service": settings.APP_NAME,
-        "version": settings.APP_VERSION,
-        "description": "Speech authenticity analysis platform",
-    }
+    """Serve the Byotone-inspired AudioTruth web application."""
+    if FRONTEND_HTML.exists():
+        return HTMLResponse(content=FRONTEND_HTML.read_text(encoding="utf-8"))
+    return HTMLResponse(content="<h1>AudioTruth API Online</h1><p>Visit <a href='/docs'>/docs</a></p>")
 
 
 @app.get("/health", tags=["Health"])

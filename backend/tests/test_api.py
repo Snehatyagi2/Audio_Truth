@@ -11,7 +11,7 @@ client = TestClient(app)
 def test_health_endpoints():
     res = client.get("/")
     assert res.status_code == 200
-    assert res.json()["service"] == "AudioTruth"
+    assert "AudioTruth" in res.text
 
     health = client.get("/health")
     assert health.status_code == 200
@@ -94,3 +94,19 @@ def test_analyze_clipped_returns_inconclusive(clipped_audio_wav):
     assert data["verdict"] == "INCONCLUSIVE"
     assert data["is_conclusive"] is False
     assert data["signal_quality"]["is_acceptable"] is False
+
+
+def test_samples_endpoints():
+    res = client.get("/api/v1/audio/samples")
+    assert res.status_code == 200
+    samples = res.json().get("samples", [])
+    if samples:
+        sample_id = samples[0]["file_id"]
+        # Test streaming
+        stream_res = client.get(f"/api/v1/audio/samples/{sample_id}/stream")
+        assert stream_res.status_code == 200
+
+        # Test direct sample analysis
+        analyze_res = client.post(f"/api/v1/audio/samples/{sample_id}/analyze")
+        assert analyze_res.status_code == 200
+        assert "verdict" in analyze_res.json()
