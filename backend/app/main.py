@@ -5,6 +5,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 
 from backend.app.api.audio import router as audio_router
 from backend.app.core.config import settings
@@ -28,6 +29,11 @@ app.add_middleware(
 
 # Mount API Routers
 app.include_router(audio_router)
+
+# Mount Static Fonts Directory
+FONTS_DIR = settings.BASE_DIR / "frontend" / "fonts"
+if FONTS_DIR.exists():
+    app.mount("/fonts", StaticFiles(directory=str(FONTS_DIR)), name="fonts")
 
 # Path to Byotone-inspired Frontend
 FRONTEND_HTML = settings.BASE_DIR / "frontend" / "index.html"
