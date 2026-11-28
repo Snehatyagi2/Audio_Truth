@@ -64,7 +64,11 @@ def detect_spectral_cliff(file_path: Union[Path, str]) -> dict:
             "original_sr": int(orig_sr),
         }
 
-    # Look for sharp slope / cliff where energy drops below -50 dB
+    # Check container format to differentiate lossy codec compression from neural TTS upsampling
+    ext = path.suffix.lower().lstrip(".")
+    is_lossy_codec = ext in ["mp3", "aac", "ogg", "m4a", "opus"]
+
+    # Look for sharp slope / cliff where energy drops below -45 dB
     nyquist = orig_sr / 2.0
     cutoff_threshold_db = -45.0
     active_indices = np.where(spec_db > cutoff_threshold_db)[0]
@@ -74,16 +78,26 @@ def detect_spectral_cliff(file_path: Union[Path, str]) -> dict:
     else:
         max_active_freq = 0.0
 
-    # If the active energy terminates well below Nyquist (e.g. cutoff < 0.75 * Nyquist)
-    # and container is 44.1k/48k, this is a strong indicator of TTS upsampling
     freq_gap = nyquist - max_active_freq
-    is_cliff = (orig_sr >= 44100) and (max_active_freq < 17500) and (freq_gap > 4500)
 
-    severity = float(np.clip(freq_gap / 8000.0, 0.0, 1.0)) if is_cliff else 0.0
+    # In lossy codecs (MP3/AAC), encoders (e.g. LAME) standardly apply a 15.0 - 17.2 kHz low-pass filter
+    # to save bit budget. That is standard compression behavior, NOT generative neural vocoder upsampling.
+    is_standard_codec_filter = is_lossy_codec and (14800 <= max_active_freq <= 17200)
+
+    # A cutoff indicates generative neural upsampling if:
+    # 1. Lossless container (WAV, FLAC) with cutoff < 17.5 kHz and freq_gap > 4500
+    # 2. OR lossy file with cutoff < 13.5 kHz (Nyquist of 22k/24k models, far below normal 16k MP3 filters)
+    is_upsampling_cliff = (orig_sr >= 44100) and (
+        (not is_lossy_codec and max_active_freq < 17500 and freq_gap > 4500)
+        or (is_lossy_codec and max_active_freq < 13500 and freq_gap > 8000)
+    )
+
+    severity = float(np.clip(freq_gap / 8000.0, 0.0, 1.0)) if is_upsampling_cliff else 0.0
 
     return {
-        "has_brickwall_cutoff": bool(is_cliff),
-        "cutoff_frequency_hz": float(round(max_active_freq, 1)) if is_cliff else None,
+        "has_brickwall_cutoff": bool(is_upsampling_cliff),
+        "is_codec_filter": bool(is_standard_codec_filter),
+        "cutoff_frequency_hz": float(round(max_active_freq, 1)) if (is_upsampling_cliff or is_standard_codec_filter) else None,
         "cliff_severity": float(round(severity, 3)),
         "original_sr": int(orig_sr),
     }
@@ -200,12 +214,21 @@ def extract_prosody_and_pronunciation_metrics(
         pvi = 0.1
         energy_std = 0.5
 
-    # Pitch glide velocity
+    # Pitch glide velocity (evaluated strictly on contiguous voiced frames to avoid bridging word pauses)
     f0 = librosa.yin(sig, fmin=70, fmax=400, sr=sr, frame_length=1024, hop_length=hop_length)
-    valid_f0 = f0[~np.isnan(f0)]
-    if len(valid_f0) > 4:
-        pitch_velocity = np.abs(np.diff(valid_f0))
-        pitch_acceleration = float(np.std(pitch_velocity))
+    valid_mask = ~np.isnan(f0) & (f0 > 70) & (f0 < 400)
+    valid_indices = np.where(valid_mask)[0]
+    valid_f0 = f0[valid_mask]
+
+    if len(valid_f0) > 8 and len(valid_indices) > 8:
+        contiguous_voiced = np.diff(valid_indices) == 1
+        if np.sum(contiguous_voiced) > 5:
+            contig_diffs = np.abs(np.diff(valid_f0)[contiguous_voiced])
+            mean_f0 = float(np.mean(valid_f0))
+            smooth_diffs = contig_diffs[contig_diffs < 0.40 * max(mean_f0, 1.0)]
+            pitch_acceleration = float(np.std(smooth_diffs)) if len(smooth_diffs) > 4 else 10.0
+        else:
+            pitch_acceleration = 10.0
     else:
         pitch_acceleration = 10.0
 

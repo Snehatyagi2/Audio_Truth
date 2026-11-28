@@ -1063,7 +1063,9 @@
 
       // Frequency Cliff Chip
       if (f.spectral_cliff_detected) {
-        forensicsChips.innerHTML += `<span class="forensic-pill alert">🧱 Cutoff: ${f.cutoff_freq_hz ? f.cutoff_freq_hz.toFixed(0) : '15-16k'} Hz</span>`;
+        forensicsChips.innerHTML += `<span class="forensic-pill alert">🧱 Vocoder Cutoff: ${f.cutoff_freq_hz ? f.cutoff_freq_hz.toFixed(0) : '11-13k'} Hz</span>`;
+      } else if (f.cutoff_freq_hz && f.cutoff_freq_hz < 18000) {
+        forensicsChips.innerHTML += `<span class="forensic-pill clean">✓ Codec Filter (${f.cutoff_freq_hz.toFixed(0)} Hz)</span>`;
       } else {
         forensicsChips.innerHTML += `<span class="forensic-pill clean">✓ Full Spectrum (>20kHz)</span>`;
       }

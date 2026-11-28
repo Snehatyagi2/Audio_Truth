@@ -137,6 +137,9 @@ class ForensicAuthenticityEnsemble:
         segment_predictions = []
         acoustic_probs = []
 
+        has_synthetic_cutoff = cliff_data.get("has_brickwall_cutoff", False)
+        has_vocoder_glottal = glottal_data.get("is_abnormal", False)
+
         for audio_chunk, seg_meta in segments:
             if self.base_classifier and self.base_classifier.pipeline:
                 feat = extract_acoustic_features(audio_chunk)
@@ -145,12 +148,12 @@ class ForensicAuthenticityEnsemble:
                 prob_fake = 0.5
             
             # Blend segment probability with global forensic indicators
-            if glottal_data["is_abnormal"] and cliff_data["has_brickwall_cutoff"]:
-                seg_combined_prob = float(np.clip(0.3 * prob_fake + 0.7 * max(prob_fake, 0.85), 0.0, 1.0))
-            elif cliff_data["has_brickwall_cutoff"]:
-                seg_combined_prob = float(np.clip(0.4 * prob_fake + 0.6 * max(prob_fake, 0.78), 0.0, 1.0))
-            elif glottal_data["is_abnormal"]:
-                seg_combined_prob = float(np.clip(0.6 * prob_fake + 0.4 * max(prob_fake, 0.70), 0.0, 1.0))
+            if has_vocoder_glottal and has_synthetic_cutoff:
+                seg_combined_prob = float(np.clip(0.25 * prob_fake + 0.75 * max(prob_fake, 0.85), 0.0, 1.0))
+            elif has_synthetic_cutoff:
+                seg_combined_prob = float(np.clip(0.30 * prob_fake + 0.70 * max(prob_fake, 0.80), 0.0, 1.0))
+            elif has_vocoder_glottal:
+                seg_combined_prob = float(np.clip(0.35 * prob_fake + 0.65 * max(prob_fake, 0.78), 0.0, 1.0))
             else:
                 seg_combined_prob = prob_fake
 
@@ -170,13 +173,17 @@ class ForensicAuthenticityEnsemble:
         mean_acoustic_prob = float(np.mean(acoustic_probs)) if acoustic_probs else 0.5
 
         # 3. Ensemble Synthesis
-        # If decisive physical artifacts (like brick-wall cutoff and abnormal glottal jitter) are present,
-        # they take strong precedence over general acoustic summary stats
-        if cliff_data["has_brickwall_cutoff"] and glottal_data["is_abnormal"]:
-            final_prob = float(np.clip(0.25 * mean_acoustic_prob + 0.75 * max(0.85, forensic_ai_score), 0.0, 0.98))
-        elif cliff_data["has_brickwall_cutoff"]:
-            final_prob = float(np.clip(0.35 * mean_acoustic_prob + 0.65 * max(0.75, forensic_ai_score), 0.0, 0.95))
-        elif glottal_data["is_abnormal"] or prosody_data["pronunciation_anomaly_score"] > 0.4:
+        # Decision Matrix:
+        # A. Physical vocal fold biometrics (abnormal glottal jitter/shimmer) + cutoff = decisive vocoder proof.
+        # B. Genuine upsampling cutoff (<13.5k in lossy or <17.5k in lossless) = strong vocoder downsampling proof.
+        # C. Physical vocal fold biometrics abnormal = strong vocoder phase indicator.
+        if has_vocoder_glottal and has_synthetic_cutoff:
+            final_prob = float(np.clip(0.20 * mean_acoustic_prob + 0.80 * max(0.85, forensic_ai_score), 0.0, 0.98))
+        elif has_synthetic_cutoff:
+            final_prob = float(np.clip(0.25 * mean_acoustic_prob + 0.75 * max(0.80, forensic_ai_score), 0.0, 0.95))
+        elif has_vocoder_glottal:
+            final_prob = float(np.clip(0.35 * mean_acoustic_prob + 0.65 * max(0.78, forensic_ai_score), 0.0, 0.95))
+        elif prosody_data["pronunciation_anomaly_score"] > 0.4:
             final_prob = float(np.clip(0.60 * mean_acoustic_prob + 0.40 * forensic_ai_score, 0.0, 1.0))
         else:
             final_prob = mean_acoustic_prob
