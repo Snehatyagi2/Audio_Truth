@@ -45,6 +45,16 @@ class SignalQualityReport(BaseModel):
     warnings: list[str] = Field(default_factory=list, description="Descriptive quality warnings triggering inconclusive status")
 
 
+class ForensicReport(BaseModel):
+    spectral_cliff_detected: bool = Field(default=False, description="Whether an artificial brick-wall frequency cutoff was detected")
+    cutoff_freq_hz: Optional[float] = Field(default=None, description="Frequency ceiling in Hz where spectral energy drops sharply")
+    jitter_pct: float = Field(default=1.0, description="Cycle-to-cycle vocal pitch jitter percentage")
+    shimmer_pct: float = Field(default=3.0, description="Cycle-to-cycle vocal amplitude shimmer percentage")
+    hnr_db: float = Field(default=15.0, description="Harmonics-to-Noise Ratio in dB")
+    pronunciation_anomaly_score: float = Field(default=0.0, description="Phonetic / prosodic cadence and stress irregularity score (0.0 to 1.0)")
+    detected_artifacts: list[str] = Field(default_factory=list, description="List of explainable forensic artifacts identified")
+
+
 class SegmentPrediction(BaseModel):
     segment_index: int
     start_sec: float
@@ -57,13 +67,14 @@ class SegmentPrediction(BaseModel):
 class AnalysisResult(BaseModel):
     audio_metadata: AudioMetadata
     signal_quality: SignalQualityReport
+    forensics: ForensicReport = Field(default_factory=ForensicReport)
     verdict: AuthenticityVerdict
     confidence_score: float = Field(..., ge=0.0, le=1.0, description="Overall confidence (0.0=uncertain, 1.0=highest)")
     synthetic_probability: float = Field(..., ge=0.0, le=1.0, description="Aggregated calibrated probability of AI generation")
     is_conclusive: bool = Field(..., description="False if quality guardrail or uncertainty margin trips")
     verdict_rationale: str = Field(..., description="Human-interpretable explanation of the decision")
     segment_predictions: list[SegmentPrediction] = Field(default_factory=list)
-    model_version: str = Field(default="AudioTruth-Baseline-v1")
+    model_version: str = Field(default="AudioTruth-Forensic-Ensemble-v1")
 
 
 class IngestionResponse(BaseModel):
@@ -78,25 +89,16 @@ class IngestionResponse(BaseModel):
 
 # Domain Exceptions
 class AudioValidationError(Exception):
-    """Base exception for audio ingestion and validation errors."""
     pass
-
 
 class AudioEmptyError(AudioValidationError):
-    """Raised when file is 0 bytes or contains 0 decoded samples."""
     pass
-
 
 class AudioCorruptedError(AudioValidationError):
-    """Raised when audio header is unreadable or decoding fails."""
     pass
-
 
 class AudioTooShortError(AudioValidationError):
-    """Raised when audio is shorter than the minimum duration threshold (1.0s)."""
     pass
 
-
 class UnsupportedAudioFormatError(AudioValidationError):
-    """Raised when file format is not supported (only WAV, MP3, FLAC)."""
     pass

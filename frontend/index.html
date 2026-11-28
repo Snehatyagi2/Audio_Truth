@@ -543,6 +543,89 @@
       font-weight: 600;
     }
 
+    /* Forensic Artifacts & Biometrics */
+    .forensics-container {
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .forensics-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .forensics-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .forensic-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .forensic-pill.alert {
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      color: #fda4af;
+    }
+
+    .forensic-pill.clean {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+    }
+
+    .forensic-pill.info {
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      color: #c4b5fd;
+    }
+
+    .forensics-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .forensic-desc-item {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .forensic-desc-item::before {
+      content: "•";
+      position: absolute;
+      left: 4px;
+      color: var(--coral);
+      font-weight: bold;
+    }
+
+    .forensic-desc-item.clean::before {
+      color: var(--emerald);
+    }
+
     /* Collapsible Telemetry Accordion */
     .telemetry-card {
       background: var(--card-bg);
@@ -732,6 +815,16 @@
         </div>
       </div>
 
+      <!-- Physical Forensic Evidence & Artifacts -->
+      <div class="forensics-container" id="forensicsContainer" style="display: none;">
+        <div class="forensics-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          Physical Forensic Indicators &amp; Biometrics
+        </div>
+        <div class="forensics-chips" id="forensicsChips"></div>
+        <div class="forensics-list" id="forensicsList"></div>
+      </div>
+
       <!-- Audio Player Strip -->
       <div class="player-strip">
         <button class="play-btn" id="playBtn" onclick="togglePlay()">
@@ -776,6 +869,26 @@
           <div class="telemetry-item">
             <div class="telemetry-item-label">Audio Duration</div>
             <div class="telemetry-item-val" id="telemetryDuration">-- s</div>
+          </div>
+          <div class="telemetry-item">
+            <div class="telemetry-item-label">Cutoff Frequency</div>
+            <div class="telemetry-item-val" id="telemetryCutoff">-- Hz</div>
+          </div>
+          <div class="telemetry-item">
+            <div class="telemetry-item-label">Glottal Jitter</div>
+            <div class="telemetry-item-val" id="telemetryJitter">-- %</div>
+          </div>
+          <div class="telemetry-item">
+            <div class="telemetry-item-label">Cycle Shimmer</div>
+            <div class="telemetry-item-val" id="telemetryShimmer">-- %</div>
+          </div>
+          <div class="telemetry-item">
+            <div class="telemetry-item-label">Harmonics-to-Noise</div>
+            <div class="telemetry-item-val" id="telemetryHnr">-- dB</div>
+          </div>
+          <div class="telemetry-item">
+            <div class="telemetry-item-label">Prosody Anomaly</div>
+            <div class="telemetry-item-val" id="telemetryProsody">--</div>
           </div>
           <div class="telemetry-item">
             <div class="telemetry-item-label">Model Engine</div>
@@ -936,7 +1049,60 @@
       meterFill.style.boxShadow = '0 0 15px rgba(139, 92, 246, 0.4)';
     }
 
-    // 4. Segments rail
+    // 4. Forensic Artifacts & Biometric Insights
+    const forensicsContainer = document.getElementById('forensicsContainer');
+    const forensicsChips = document.getElementById('forensicsChips');
+    const forensicsList = document.getElementById('forensicsList');
+    
+    forensicsChips.innerHTML = '';
+    forensicsList.innerHTML = '';
+
+    if (data.forensics) {
+      forensicsContainer.style.display = 'block';
+      const f = data.forensics;
+
+      // Frequency Cliff Chip
+      if (f.spectral_cliff_detected) {
+        forensicsChips.innerHTML += `<span class="forensic-pill alert">🧱 Cutoff: ${f.cutoff_freq_hz ? f.cutoff_freq_hz.toFixed(0) : '15-16k'} Hz</span>`;
+      } else {
+        forensicsChips.innerHTML += `<span class="forensic-pill clean">✓ Full Spectrum (>20kHz)</span>`;
+      }
+
+      // Jitter Perturbation Chip
+      if (f.jitter_pct < 0.4) {
+        forensicsChips.innerHTML += `<span class="forensic-pill alert">🤖 Jitter: ${f.jitter_pct.toFixed(2)}% (Synthetic Floor)</span>`;
+      } else if (f.jitter_pct > 6.0) {
+        forensicsChips.innerHTML += `<span class="forensic-pill alert">⚡ Jitter: ${f.jitter_pct.toFixed(2)}% (Phase Noise)</span>`;
+      } else {
+        forensicsChips.innerHTML += `<span class="forensic-pill clean">✓ Jitter: ${f.jitter_pct.toFixed(2)}% (Human Natural)</span>`;
+      }
+
+      // Pronunciation & Prosody Chip
+      if (f.pronunciation_anomaly_score > 0.25) {
+        forensicsChips.innerHTML += `<span class="forensic-pill alert">🗣️ Prosody Anomaly: ${(f.pronunciation_anomaly_score * 100).toFixed(0)}%</span>`;
+      } else {
+        forensicsChips.innerHTML += `<span class="forensic-pill clean">✓ Natural Human Cadence</span>`;
+      }
+
+      // Detailed Artifact Descriptions
+      if (f.detected_artifacts && f.detected_artifacts.length > 0) {
+        f.detected_artifacts.forEach((art) => {
+          const item = document.createElement('div');
+          item.className = 'forensic-desc-item';
+          item.innerText = art;
+          forensicsList.appendChild(item);
+        });
+      } else {
+        const item = document.createElement('div');
+        item.className = 'forensic-desc-item clean';
+        item.innerText = 'No neural vocoder, spectral cutoff, or biomechanical vocal tract anomalies detected. Biometric voice dynamics consistent with living human speech.';
+        forensicsList.appendChild(item);
+      }
+    } else {
+      forensicsContainer.style.display = 'none';
+    }
+
+    // 5. Segments rail
     const rail = document.getElementById('segmentsRail');
     rail.innerHTML = '';
     if (data.segment_predictions && data.segment_predictions.length > 0) {
@@ -961,7 +1127,7 @@
       });
     }
 
-    // 5. Telemetry
+    // 6. Telemetry & Quality Report
     document.getElementById('telemetrySnr').innerText = `${data.signal_quality.estimated_snr_db.toFixed(1)} dB`;
     document.getElementById('telemetryClipping').innerText = `${(data.signal_quality.clipping_ratio * 100).toFixed(2)} %`;
     document.getElementById('telemetrySilence').innerText = `${(data.signal_quality.silence_ratio * 100).toFixed(1)} %`;
@@ -969,6 +1135,14 @@
     document.getElementById('telemetryDuration').innerText = `${data.audio_metadata.duration_sec.toFixed(2)} s`;
     document.getElementById('telemetryModel').innerText = data.model_version;
     document.getElementById('telemetrySha256').innerText = data.audio_metadata.sha256;
+
+    if (data.forensics) {
+      document.getElementById('telemetryCutoff').innerText = data.forensics.cutoff_freq_hz ? `${data.forensics.cutoff_freq_hz.toFixed(0)} Hz` : 'None (>20k)';
+      document.getElementById('telemetryJitter').innerText = `${data.forensics.jitter_pct.toFixed(2)} %`;
+      document.getElementById('telemetryShimmer').innerText = `${data.forensics.shimmer_pct.toFixed(2)} %`;
+      document.getElementById('telemetryHnr').innerText = `${data.forensics.hnr_db.toFixed(1)} dB`;
+      document.getElementById('telemetryProsody').innerText = `${(data.forensics.pronunciation_anomaly_score * 100).toFixed(1)} %`;
+    }
 
     // Draw initial waveform
     drawWaveform();

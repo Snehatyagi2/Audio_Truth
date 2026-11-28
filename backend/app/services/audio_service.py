@@ -13,7 +13,7 @@ from backend.app.schemas.audio import (
     IngestionResponse,
     UnsupportedAudioFormatError,
 )
-from backend.ml.models.baseline import SpeechAuthenticityClassifier
+from backend.ml.models.forensic_ensemble import ForensicAuthenticityEnsemble
 from backend.ml.preprocessing.audio_loader import (
     assess_signal_quality,
     compute_file_sha256,
@@ -31,13 +31,9 @@ class AudioService:
         self.upload_dir.mkdir(parents=True, exist_ok=True)
         self.processed_dir.mkdir(parents=True, exist_ok=True)
 
-        # Lazy/safe model initialization
         default_model = settings.MODELS_DIR / "baseline_authenticity_v1.joblib"
         target_model = model_path or default_model
-        if target_model.exists():
-            self.classifier = SpeechAuthenticityClassifier(model_path=target_model)
-        else:
-            self.classifier = None
+        self.ensemble = ForensicAuthenticityEnsemble(model_path=target_model)
 
     def ingest_audio(self, file_bytes: bytes, filename: str) -> IngestionResponse:
         """
@@ -65,7 +61,6 @@ class AudioService:
 
         # 3. Validate container integrity and duration
         metadata = validate_and_read_metadata(raw_path)
-        # Override original filename to reflect user upload name
         metadata.filename = filename
 
         # 4. Generate canonical 16 kHz mono analysis copy in data/processed/analysis/
@@ -90,7 +85,7 @@ class AudioService:
     def analyze_audio(self, file_bytes: bytes, filename: str) -> AnalysisResult:
         """
         Run complete end-to-end speech authenticity analysis:
-        Ingestion -> SQA Guardrail -> Model Inference -> Calibrated Probabilistic Verdict.
+        Ingestion -> SQA Guardrail -> Forensic Ensemble (Spectral Cliff, Glottal Jitter, Prosody, ML).
         """
         ingest_res = self.ingest_audio(file_bytes, filename)
         raw_path = Path(ingest_res.raw_file_path)
@@ -100,15 +95,9 @@ class AudioService:
         quality_report = assess_signal_quality(canonical_audio, sr=canonical_sr)
         segments = create_segments(canonical_audio, sr=canonical_sr)
 
-        if self.classifier is None:
-            # Fallback if model weights were deleted or not found
-            default_model = settings.MODELS_DIR / "baseline_authenticity_v1.joblib"
-            if default_model.exists():
-                self.classifier = SpeechAuthenticityClassifier(model_path=default_model)
-            else:
-                raise RuntimeError("No trained model weights found in models/ directory.")
-
-        return self.classifier.analyze_audio(
+        return self.ensemble.analyze_audio_forensics(
+            raw_audio_path=raw_path,
+            canonical_audio=canonical_audio,
             segments=segments,
             quality_report=quality_report,
             metadata=ingest_res.metadata,
