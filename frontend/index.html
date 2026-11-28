@@ -3,30 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AudioTruth — Somatic Speech Authenticity Platform</title>
+  <title>AudioTruth — Speech Authenticity Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #060609;
-      --card-bg: rgba(15, 15, 20, 0.72);
-      --card-border: rgba(255, 255, 255, 0.08);
-      --card-border-hover: rgba(255, 255, 255, 0.2);
-      --text-main: #f5f5f7;
-      --text-muted: #8c8c99;
-      --text-sub: #555562;
+      --bg: #08080a;
+      --card-bg: rgba(16, 16, 20, 0.78);
+      --card-border: rgba(255, 255, 255, 0.07);
+      --card-border-hover: rgba(255, 255, 255, 0.18);
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-sub: #71717a;
+      --text-dim: #52525b;
+      --accent-grey: #a1a1aa;
+      --accent-light: #e4e4e7;
       --emerald: #10b981;
-      --emerald-glow: rgba(16, 185, 129, 0.25);
+      --emerald-glow: rgba(16, 185, 129, 0.2);
       --coral: #f43f5e;
-      --coral-glow: rgba(244, 63, 94, 0.25);
-      --violet: #8b5cf6;
-      --violet-glow: rgba(139, 92, 246, 0.25);
-      --cyan: #06b6d4;
-      --radius-sm: 8px;
-      --radius-md: 14px;
-      --radius-lg: 22px;
-      --aura-color: rgba(99, 102, 241, 0.12);
+      --coral-glow: rgba(244, 63, 94, 0.2);
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --aura-color: rgba(255, 255, 255, 0.035);
     }
 
     * {
@@ -45,7 +45,7 @@
       position: relative;
     }
 
-    /* Byotōne Living Background Canvas */
+    /* Byotōne-Inspired Living Background Canvas */
     #byotoneCanvas {
       position: fixed;
       inset: 0;
@@ -57,14 +57,14 @@
       transition: opacity 0.5s ease;
     }
 
-    /* Ambient Dynamic Radial Aura */
+    /* Ambient Dynamic Radial Aura (Monochromatic) */
     .ambient-aura {
       position: fixed;
       inset: 0;
       background: 
         radial-gradient(circle at 50% 18%, var(--aura-color) 0%, transparent 60%),
-        radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.05) 0%, transparent 55%),
-        radial-gradient(circle at 15% 75%, rgba(139, 92, 246, 0.05) 0%, transparent 55%);
+        radial-gradient(circle at 85% 85%, rgba(255, 255, 255, 0.02) 0%, transparent 55%),
+        radial-gradient(circle at 15% 75%, rgba(255, 255, 255, 0.015) 0%, transparent 55%);
       pointer-events: none;
       z-index: 0;
       transition: background 1.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -92,7 +92,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 32px;
+      padding-bottom: 28px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       margin-bottom: 44px;
       flex-wrap: wrap;
@@ -109,11 +109,12 @@
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #6366f1, #10b981);
+      background: #18181b;
+      border: 1px solid rgba(255, 255, 255, 0.16);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 24px rgba(99, 102, 241, 0.45);
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
       position: relative;
     }
 
@@ -122,8 +123,8 @@
       position: absolute;
       inset: -3px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      animation: spin 12s linear infinite;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      animation: spin 14s linear infinite;
     }
 
     @keyframes spin {
@@ -131,13 +132,13 @@
     }
 
     .brand-logo svg {
-      width: 15px;
-      height: 15px;
-      fill: #fff;
+      width: 14px;
+      height: 14px;
+      fill: #f4f4f5;
     }
 
     .brand-name {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 600;
       letter-spacing: -0.02em;
       color: var(--text-main);
@@ -146,13 +147,13 @@
     .header-controls {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    /* Byotōne Sound-or-Silence Toggle */
+    /* Resonance Harmonic Toggle */
     .resonance-toggle-btn {
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.035);
       border: 1px solid rgba(255, 255, 255, 0.09);
       color: var(--text-muted);
       padding: 6px 14px;
@@ -167,19 +168,27 @@
     }
 
     .resonance-toggle-btn:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.07);
       color: var(--text-main);
       border-color: rgba(255, 255, 255, 0.2);
     }
 
     .resonance-toggle-btn.active {
-      background: rgba(139, 92, 246, 0.15);
-      border-color: rgba(139, 92, 246, 0.4);
-      color: #c4b5fd;
-      box-shadow: 0 0 16px rgba(139, 92, 246, 0.2);
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.08);
     }
 
-    /* Motion Pause Control (WCAG 2.2.2) */
+    .resonance-toggle-btn svg {
+      width: 13px;
+      height: 13px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+    }
+
+    /* Motion Pause Control */
     .motion-toggle-btn {
       background: transparent;
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -191,13 +200,19 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       transition: all 0.2s;
     }
 
     .motion-toggle-btn:hover {
       color: var(--text-muted);
-      border-color: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .motion-toggle-btn svg {
+      width: 11px;
+      height: 11px;
+      fill: currentColor;
     }
 
     .status-pill {
@@ -220,8 +235,8 @@
       height: 6px;
       border-radius: 50%;
       background-color: var(--emerald);
-      box-shadow: 0 0 10px var(--emerald);
-      animation: pulse 2.4s infinite ease-in-out;
+      box-shadow: 0 0 8px var(--emerald);
+      animation: pulse 2.6s infinite ease-in-out;
     }
 
     @keyframes pulse {
@@ -232,7 +247,7 @@
     /* Hero Section */
     .hero {
       text-align: center;
-      margin-bottom: 36px;
+      margin-bottom: 34px;
       position: relative;
     }
 
@@ -241,7 +256,7 @@
       font-size: 11px;
       letter-spacing: 0.18em;
       text-transform: uppercase;
-      color: var(--violet);
+      color: var(--text-muted);
       margin-bottom: 14px;
       font-weight: 500;
       display: inline-flex;
@@ -253,15 +268,15 @@
       content: "";
       width: 14px;
       height: 1px;
-      background: rgba(139, 92, 246, 0.4);
+      background: rgba(255, 255, 255, 0.16);
     }
 
     .hero h1 {
-      font-size: 46px;
+      font-size: 44px;
       font-weight: 600;
-      letter-spacing: -0.035em;
+      letter-spacing: -0.03em;
       line-height: 1.15;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       background: linear-gradient(180deg, #ffffff 40%, rgba(255, 255, 255, 0.65) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -270,12 +285,12 @@
     .hero p {
       color: var(--text-muted);
       font-size: 15px;
-      max-width: 600px;
+      max-width: 620px;
       margin: 0 auto 24px;
       line-height: 1.65;
     }
 
-    /* Byotōne Somatic Frequency Selector */
+    /* Byotōne Somatic Frequency Bands */
     .frequency-spectrum-bar {
       display: flex;
       justify-content: center;
@@ -290,27 +305,27 @@
       color: var(--text-sub);
       font-family: 'JetBrains Mono', monospace;
       font-size: 10px;
-      padding: 5px 12px;
+      padding: 5px 13px;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.25s ease;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
     }
 
     .freq-chip:hover {
       color: var(--text-muted);
-      border-color: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.16);
       background: rgba(255, 255, 255, 0.05);
     }
 
     .freq-chip.active {
       color: var(--text-main);
-      border-color: var(--violet);
-      background: rgba(139, 92, 246, 0.12);
-      box-shadow: 0 0 18px rgba(139, 92, 246, 0.2);
+      border-color: rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.05);
     }
 
-    /* Preset Quick Samples */
+    /* Preset Benchmark Samples (Editorial Monochromatic) */
     .presets-bar {
       margin-bottom: 28px;
       display: flex;
@@ -321,10 +336,10 @@
 
     .presets-label {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
+      font-size: 10px;
       color: var(--text-sub);
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
     }
 
     .chips-group {
@@ -335,10 +350,10 @@
     }
 
     .chip-btn {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.07);
       color: var(--text-muted);
-      padding: 8px 16px;
+      padding: 7px 14px;
       border-radius: 999px;
       font-size: 12px;
       cursor: pointer;
@@ -350,20 +365,32 @@
     }
 
     .chip-btn:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.06);
       border-color: rgba(255, 255, 255, 0.22);
       color: var(--text-main);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      transform: translateY(-1px);
     }
 
-    /* Living Concentric Dropzone */
+    .chip-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-sub);
+      letter-spacing: 0.05em;
+    }
+
+    .chip-title {
+      font-weight: 400;
+    }
+
+    /* Concentric Living Dropzone */
     .dropzone-container {
       position: relative;
       margin-bottom: 36px;
     }
 
-    /* Breathing Concentric Acoustic Rings */
     .concentric-rings {
       position: absolute;
       inset: 0;
@@ -379,17 +406,17 @@
     .sound-ring {
       position: absolute;
       border-radius: 50%;
-      border: 1px solid rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.04);
       animation: ringBreathe 6s infinite ease-in-out;
     }
 
     .sound-ring:nth-child(1) { width: 280px; height: 280px; animation-delay: 0s; }
-    .sound-ring:nth-child(2) { width: 420px; height: 420px; animation-delay: 1.5s; border-color: rgba(16, 185, 129, 0.08); }
-    .sound-ring:nth-child(3) { width: 580px; height: 580px; animation-delay: 3s; border-color: rgba(139, 92, 246, 0.06); }
+    .sound-ring:nth-child(2) { width: 440px; height: 440px; animation-delay: 1.8s; border-color: rgba(255, 255, 255, 0.03); }
+    .sound-ring:nth-child(3) { width: 620px; height: 620px; animation-delay: 3.6s; border-color: rgba(255, 255, 255, 0.018); }
 
     @keyframes ringBreathe {
-      0%, 100% { transform: scale(0.95); opacity: 0.3; }
-      50% { transform: scale(1.05); opacity: 0.8; }
+      0%, 100% { transform: scale(0.96); opacity: 0.35; }
+      50% { transform: scale(1.04); opacity: 0.85; }
     }
 
     .dropzone {
@@ -407,9 +434,9 @@
     }
 
     .dropzone:hover, .dropzone.dragover {
-      border-color: rgba(255, 255, 255, 0.3);
-      background: rgba(22, 22, 28, 0.85);
-      box-shadow: 0 0 45px rgba(99, 102, 241, 0.15);
+      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(20, 20, 25, 0.88);
+      box-shadow: 0 0 35px rgba(255, 255, 255, 0.04);
       transform: translateY(-2px);
     }
 
@@ -423,27 +450,27 @@
     }
 
     .dropzone-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       margin-bottom: 18px;
-      color: var(--text-main);
-      transition: transform 0.25s, border-color 0.25s;
+      color: var(--text-muted);
+      transition: transform 0.25s, border-color 0.25s, color 0.25s;
     }
 
     .dropzone:hover .dropzone-icon {
-      transform: scale(1.1);
+      transform: scale(1.08);
       border-color: rgba(255, 255, 255, 0.25);
       color: #ffffff;
     }
 
     .dropzone-title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 500;
       margin-bottom: 8px;
       color: var(--text-main);
@@ -468,12 +495,12 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      height: 42px;
+      height: 40px;
     }
 
     .wave-bar {
-      width: 3.5px;
-      background: linear-gradient(180deg, var(--violet), var(--emerald));
+      width: 3px;
+      background: linear-gradient(180deg, #d4d4d8, #52525b);
       border-radius: 3px;
       animation: wave 1.2s infinite ease-in-out;
     }
@@ -485,7 +512,7 @@
 
     @keyframes wave {
       0%, 100% { height: 10px; }
-      50% { height: 38px; }
+      50% { height: 36px; }
     }
 
     .loading-text {
@@ -499,14 +526,14 @@
     .result-section {
       display: none;
       flex-direction: column;
-      gap: 24px;
+      gap: 22px;
       content-visibility: auto;
       contain-intrinsic-size: auto none auto 700px;
-      animation: fadeInRise 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: fadeInRise 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     @keyframes fadeInRise {
-      from { opacity: 0; transform: translateY(16px); }
+      from { opacity: 0; transform: translateY(14px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -515,7 +542,7 @@
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: var(--radius-lg);
-      padding: 36px;
+      padding: 34px;
       backdrop-filter: blur(28px);
       position: relative;
       overflow: hidden;
@@ -526,7 +553,7 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       flex-wrap: wrap;
       gap: 16px;
     }
@@ -534,40 +561,60 @@
     .verdict-badge {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 20px;
+      gap: 8px;
+      padding: 7px 18px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+    }
+
+    .verdict-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
     }
 
     .verdict-badge.HUMAN_RECORDED {
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      color: var(--emerald);
-      box-shadow: 0 0 25px var(--emerald-glow);
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      color: #6ee7b7;
+    }
+
+    .verdict-badge.HUMAN_RECORDED .verdict-dot {
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
     }
 
     .verdict-badge.AI_GENERATED {
-      background: rgba(244, 63, 94, 0.12);
-      border: 1px solid rgba(244, 63, 94, 0.3);
-      color: var(--coral);
-      box-shadow: 0 0 25px var(--coral-glow);
+      background: rgba(244, 63, 94, 0.08);
+      border: 1px solid rgba(244, 63, 94, 0.28);
+      color: #fda4af;
+    }
+
+    .verdict-badge.AI_GENERATED .verdict-dot {
+      background: var(--coral);
+      box-shadow: 0 0 8px var(--coral);
     }
 
     .verdict-badge.INCONCLUSIVE {
-      background: rgba(139, 92, 246, 0.12);
-      border: 1px solid rgba(139, 92, 246, 0.3);
-      color: var(--violet);
-      box-shadow: 0 0 25px var(--violet-glow);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e4e4e7;
+    }
+
+    .verdict-badge.INCONCLUSIVE .verdict-dot {
+      background: #a1a1aa;
+      box-shadow: 0 0 8px #a1a1aa;
     }
 
     .confidence-tag {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
+      font-size: 11px;
       color: var(--text-muted);
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.035);
       padding: 6px 14px;
       border-radius: var(--radius-sm);
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -577,7 +624,7 @@
       font-size: 15px;
       line-height: 1.65;
       color: var(--text-main);
-      margin-bottom: 28px;
+      margin-bottom: 26px;
     }
 
     /* Calibrated Meter */
@@ -589,14 +636,14 @@
       display: flex;
       justify-content: space-between;
       font-size: 11px;
-      color: var(--text-muted);
+      color: var(--text-sub);
       margin-bottom: 10px;
       font-family: 'JetBrains Mono', monospace;
       letter-spacing: 0.04em;
     }
 
     .meter-track {
-      height: 10px;
+      height: 8px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.06);
       position: relative;
@@ -610,9 +657,9 @@
       pointer-events: none;
     }
 
-    .meter-zone-human { width: 35%; background: rgba(16, 185, 129, 0.15); border-right: 1px dashed rgba(255, 255, 255, 0.15); }
-    .meter-zone-inconclusive { width: 30%; background: rgba(139, 92, 246, 0.15); border-right: 1px dashed rgba(255, 255, 255, 0.15); }
-    .meter-zone-ai { width: 35%; background: rgba(244, 63, 94, 0.15); }
+    .meter-zone-human { width: 35%; background: rgba(16, 185, 129, 0.12); border-right: 1px dashed rgba(255, 255, 255, 0.12); }
+    .meter-zone-inconclusive { width: 30%; background: rgba(255, 255, 255, 0.05); border-right: 1px dashed rgba(255, 255, 255, 0.12); }
+    .meter-zone-ai { width: 35%; background: rgba(244, 63, 94, 0.12); }
 
     .meter-fill {
       height: 100%;
@@ -628,12 +675,12 @@
       padding: 22px;
       border-radius: var(--radius-md);
       background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     .forensics-title {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 500;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--text-muted);
@@ -641,6 +688,15 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .forensics-title svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: var(--text-sub);
+      stroke-width: 1.8;
     }
 
     .forensics-chips {
@@ -652,31 +708,47 @@
 
     .forensic-pill {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
+      font-size: 10px;
       padding: 5px 12px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .forensic-pill .pill-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
     }
 
     .forensic-pill.alert {
-      background: rgba(244, 63, 94, 0.12);
-      border: 1px solid rgba(244, 63, 94, 0.3);
+      background: rgba(244, 63, 94, 0.08);
+      border: 1px solid rgba(244, 63, 94, 0.25);
       color: #fda4af;
+    }
+    .forensic-pill.alert .pill-dot {
+      background: #f43f5e;
     }
 
     .forensic-pill.clean {
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.3);
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.25);
       color: #6ee7b7;
     }
+    .forensic-pill.clean .pill-dot {
+      background: #10b981;
+    }
 
-    .forensic-pill.info {
-      background: rgba(139, 92, 246, 0.12);
-      border: 1px solid rgba(139, 92, 246, 0.3);
-      color: #c4b5fd;
+    .forensic-pill.neutral {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #d4d4d8;
+    }
+    .forensic-pill.neutral .pill-dot {
+      background: #a1a1aa;
     }
 
     .forensics-list {
@@ -688,38 +760,41 @@
     .forensic-desc-item {
       font-size: 13px;
       color: var(--text-muted);
-      line-height: 1.5;
+      line-height: 1.55;
       padding-left: 18px;
       position: relative;
     }
 
     .forensic-desc-item::before {
-      content: "•";
+      content: "";
       position: absolute;
       left: 4px;
-      color: var(--coral);
-      font-weight: bold;
+      top: 8px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--coral);
     }
 
     .forensic-desc-item.clean::before {
-      color: var(--emerald);
+      background: var(--emerald);
     }
 
     /* Live Audio Player Strip with FFT Spectrum */
     .player-strip {
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.07);
       border-radius: var(--radius-md);
-      padding: 18px 22px;
+      padding: 16px 20px;
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
       margin-top: 24px;
     }
 
     .play-btn {
-      width: 42px;
-      height: 42px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       background: #ffffff;
       border: none;
@@ -728,33 +803,32 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;
+      transition: transform 0.2s, background-color 0.2s;
     }
 
     .play-btn:hover {
-      transform: scale(1.08);
-      background: #ececf1;
-      box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+      transform: scale(1.06);
+      background: #e4e4e7;
     }
 
     .play-btn svg {
-      width: 15px;
-      height: 15px;
+      width: 14px;
+      height: 14px;
       fill: #09090b;
-      margin-left: 2px;
+      margin-left: 1px;
     }
 
     .waveform-canvas {
       flex: 1;
-      height: 44px;
-      border-radius: 6px;
+      height: 40px;
+      border-radius: 4px;
       cursor: pointer;
     }
 
     .time-display {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      color: var(--text-muted);
+      font-size: 11px;
+      color: var(--text-sub);
       flex-shrink: 0;
     }
 
@@ -765,7 +839,7 @@
 
     .segments-title {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 500;
       color: var(--text-sub);
       margin-bottom: 12px;
@@ -780,7 +854,7 @@
     }
 
     .segment-card {
-      background: rgba(255, 255, 255, 0.03);
+      background: rgba(255, 255, 255, 0.02);
       border: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: var(--radius-sm);
       padding: 12px 14px;
@@ -789,9 +863,9 @@
     }
 
     .segment-card:hover {
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.06);
       border-color: rgba(255, 255, 255, 0.16);
-      transform: translateY(-2px);
+      transform: translateY(-1px);
     }
 
     .segment-card-header {
@@ -806,9 +880,10 @@
     .segment-prob {
       font-size: 13px;
       font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
     }
 
-    /* Collapsible Telemetry Accordion */
+    /* Collapsible Telemetry Card */
     .telemetry-card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
@@ -827,11 +902,23 @@
 
     .telemetry-title {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 500;
       color: var(--text-muted);
       letter-spacing: 0.06em;
       text-transform: uppercase;
+    }
+
+    .telemetry-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-sub);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .telemetry-body {
@@ -844,7 +931,7 @@
     .telemetry-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 14px;
+      gap: 12px;
       margin-bottom: 18px;
     }
 
@@ -859,13 +946,14 @@
       font-size: 10px;
       color: var(--text-sub);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       margin-bottom: 5px;
+      font-family: 'JetBrains Mono', monospace;
     }
 
     .telemetry-item-val {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 14px;
+      font-size: 13px;
       color: var(--text-main);
       font-weight: 500;
     }
@@ -877,7 +965,7 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
       color: var(--text-sub);
-      background: rgba(0, 0, 0, 0.35);
+      background: rgba(0, 0, 0, 0.4);
       padding: 10px 14px;
       border-radius: var(--radius-sm);
       word-break: break-all;
@@ -887,18 +975,21 @@
       background: transparent;
       border: 1px solid rgba(255, 255, 255, 0.12);
       color: var(--text-muted);
-      padding: 9px 18px;
+      padding: 9px 20px;
       border-radius: var(--radius-sm);
       font-size: 12px;
       cursor: pointer;
       transition: all 0.2s;
       align-self: center;
       margin-top: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.04em;
     }
 
     .reset-btn:hover {
       color: var(--text-main);
       border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.03);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -906,14 +997,14 @@
         animation: none !important;
       }
       #byotoneCanvas {
-        opacity: 0.2 !important;
+        opacity: 0.15 !important;
       }
     }
   </style>
 </head>
 <body>
 
-<!-- Living Background Canvas (Byotōne Style Harmonic Waves + Particles) -->
+<!-- Living Background Canvas (Byotōne Style Monochromatic Standing Waves + Particles) -->
 <canvas id="byotoneCanvas"></canvas>
 <div class="ambient-aura" id="ambientAura"></div>
 <div class="grain-overlay"></div>
@@ -929,15 +1020,15 @@
     </div>
 
     <div class="header-controls">
-      <!-- Byotōne Sound / Silence Switch -->
+      <!-- 432Hz Resonance Toggle -->
       <button class="resonance-toggle-btn" id="resonanceToggleBtn" onclick="toggleResonance()">
-        <span>〰</span>
-        <span id="resonanceLabel">432Hz RESONANCE: OFF</span>
+        <svg viewBox="0 0 24 24"><path d="M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 5-4 7.5 0" stroke-linecap="round"/></svg>
+        <span id="resonanceLabel">RESONANCE // 432Hz: OFF</span>
       </button>
 
-      <!-- WCAG Motion Pause Toggle -->
+      <!-- WCAG Motion Control -->
       <button class="motion-toggle-btn" id="motionToggleBtn" onclick="toggleMotion()">
-        <span id="motionIcon">⏸</span>
+        <svg id="motionIconSvg" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
         <span id="motionLabel">PAUSE</span>
       </button>
 
@@ -947,38 +1038,50 @@
       </div>
 
       <div class="header-links">
-        <a href="/docs" target="_blank" style="color:var(--text-sub); text-decoration:none; font-size:12px; margin-left:8px;">API</a>
+        <a href="/docs" target="_blank" style="color:var(--text-sub); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; margin-left:6px;">API</a>
       </div>
     </div>
   </header>
 
   <!-- Hero -->
   <section class="hero">
-    <div class="chapter-tag">CHAPTER A // SOMATIC ACOUSTIC VERIFICATION</div>
+    <div class="chapter-tag">ACOUSTIC FORENSIC PLATFORM</div>
     <h1>Speech Authenticity Engine</h1>
     <p>Calibrated physical forensic detection of synthetic voices, neural vocoder cliffs, and glottal micro-perturbations. Engineered with defensible biometric uncertainty boundaries.</p>
 
-    <!-- Byotōne Somatic Frequency Bands -->
+    <!-- Somatic Frequency Bands -->
     <div class="frequency-spectrum-bar">
-      <button class="freq-chip" onclick="setFrequencyState('DELTA', 2, '#6366f1')">DELTA (2-4Hz)</button>
-      <button class="freq-chip active" onclick="setFrequencyState('THETA', 6, '#8b5cf6')">THETA (4-8Hz)</button>
-      <button class="freq-chip" onclick="setFrequencyState('ALPHA', 10, '#10b981')">ALPHA (8-12Hz)</button>
-      <button class="freq-chip" onclick="setFrequencyState('GAMMA', 40, '#06b6d4')">GAMMA (30-50Hz)</button>
+      <button class="freq-chip" onclick="setFrequencyState('DELTA', 2, '#71717a')">DELTA (2-4Hz)</button>
+      <button class="freq-chip active" onclick="setFrequencyState('THETA', 6, '#a1a1aa')">THETA (4-8Hz)</button>
+      <button class="freq-chip" onclick="setFrequencyState('ALPHA', 10, '#d4d4d8')">ALPHA (8-12Hz)</button>
+      <button class="freq-chip" onclick="setFrequencyState('GAMMA', 40, '#52525b')">GAMMA (30-50Hz)</button>
     </div>
   </section>
 
-  <!-- Quick Benchmark Samples -->
+  <!-- Quick Benchmark Samples (Clean Typography, Zero Emojis) -->
   <div class="presets-bar">
     <span class="presets-label">Curated Forensic Benchmark Archives</span>
     <div class="chips-group" id="presetChips">
-      <button class="chip-btn" onclick="analyzePreset('real_voxceleb_001')">🎙️ Real Human (VoxCeleb)</button>
-      <button class="chip-btn" onclick="analyzePreset('fake_biden_robocall')">🤖 AI Clone (Biden Robocall)</button>
-      <button class="chip-btn" onclick="analyzePreset('fake_wavefake_001')">⚡ HiFi-GAN Vocoder (WaveFake)</button>
-      <button class="chip-btn" onclick="analyzePreset('real_libri_198')">🎧 Clean Speech (LibriSpeech)</button>
+      <button class="chip-btn" onclick="analyzePreset('real_voxceleb_001')">
+        <span class="chip-tag">SAMPLE 01</span>
+        <span class="chip-title">VoxCeleb // Human Speech</span>
+      </button>
+      <button class="chip-btn" onclick="analyzePreset('fake_biden_robocall')">
+        <span class="chip-tag">SAMPLE 02</span>
+        <span class="chip-title">Biden Robocall // Cloned AI</span>
+      </button>
+      <button class="chip-btn" onclick="analyzePreset('fake_wavefake_001')">
+        <span class="chip-tag">SAMPLE 03</span>
+        <span class="chip-title">WaveFake // HiFi-GAN Vocoder</span>
+      </button>
+      <button class="chip-btn" onclick="analyzePreset('real_libri_198')">
+        <span class="chip-tag">SAMPLE 04</span>
+        <span class="chip-title">LibriSpeech // Studio Speech</span>
+      </button>
     </div>
   </div>
 
-  <!-- Living Concentric Dropzone -->
+  <!-- Concentric Living Dropzone -->
   <div class="dropzone-container">
     <div class="concentric-rings">
       <div class="sound-ring"></div>
@@ -988,16 +1091,16 @@
     <div class="dropzone" id="dropzone">
       <input type="file" id="audioFileInput" accept=".wav,.mp3,.flac" />
       <div class="dropzone-icon">
-        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z"/>
         </svg>
       </div>
-      <div class="dropzone-title">Drop audio recording into resonance field</div>
+      <div class="dropzone-title">Drop audio recording into analysis field</div>
       <div class="dropzone-subtitle">Lossless WAV, MP3, FLAC &bull; Evaluates native frequency spectra up to 48 kHz</div>
     </div>
   </div>
 
-  <!-- Loading View -->
+  <!-- Loading State -->
   <div class="loading-view" id="loadingView">
     <div class="wave-bars">
       <div class="wave-bar"></div>
@@ -1016,6 +1119,7 @@
     <div class="verdict-card">
       <div class="verdict-header">
         <div class="verdict-badge" id="verdictBadge">
+          <span class="verdict-dot"></span>
           <span id="verdictText">VERIFYING</span>
         </div>
         <div class="confidence-tag">
@@ -1045,7 +1149,7 @@
       <!-- Physical Forensic Evidence & Artifacts -->
       <div class="forensics-container" id="forensicsContainer" style="display: none;">
         <div class="forensics-title">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
           Physical Forensic Indicators &amp; Biometrics
         </div>
         <div class="forensics-chips" id="forensicsChips"></div>
@@ -1073,7 +1177,9 @@
     <div class="telemetry-card">
       <div class="telemetry-header" onclick="toggleTelemetry()">
         <span class="telemetry-title">Forensic Signal Telemetry &amp; Quality Report</span>
-        <span id="telemetryArrow" style="color:var(--text-sub); font-size:12px;">▼ Expand</span>
+        <button class="telemetry-btn" id="telemetryArrow">
+          <span id="telemetryActionText">[+] EXPAND</span>
+        </button>
       </div>
       <div class="telemetry-body" id="telemetryBody">
         <div class="telemetry-grid">
@@ -1130,7 +1236,7 @@
       </div>
     </div>
 
-    <button class="reset-btn" onclick="resetAnalysis()">Analyze Another Recording</button>
+    <button class="reset-btn" onclick="resetAnalysis()">ANALYZE ANOTHER RECORDING</button>
   </div>
 </div>
 
@@ -1169,9 +1275,9 @@
   let mouseX = window.innerWidth / 2;
   let mouseY = window.innerHeight / 2;
 
-  // 1. Byotōne Background Fluid Waves & Particles Simulation
+  // 1. Byotōne Living Background Simulation (Harmonic Fluid Waves & Particles)
   const particles = [];
-  const PARTICLE_COUNT = 38;
+  const PARTICLE_COUNT = 36;
 
   function initByotoneCanvas() {
     byotoneCanvas.width = window.innerWidth;
@@ -1182,10 +1288,10 @@
       particles.push({
         x: Math.random() * byotoneCanvas.width,
         y: Math.random() * byotoneCanvas.height,
-        radius: Math.random() * 1.8 + 0.8,
-        vx: (Math.random() - 0.5) * 0.4,
-        vy: (Math.random() - 0.5) * 0.4,
-        baseAlpha: Math.random() * 0.5 + 0.2,
+        radius: Math.random() * 1.6 + 0.6,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        baseAlpha: Math.random() * 0.35 + 0.15,
         phase: Math.random() * Math.PI * 2,
       });
     }
@@ -1201,7 +1307,7 @@
 
     bgCtx.clearRect(0, 0, w, h);
 
-    // Audio FFT Energy Hook (if playing)
+    // Audio FFT Energy Hook (if audio is actively playing)
     let audioEnergy = 0;
     if (analyserNode && isPlaying) {
       const freqData = new Uint8Array(analyserNode.frequencyBinCount);
@@ -1211,19 +1317,18 @@
       audioEnergy = (sum / 32) / 255;
     }
 
-    // A. Render 3 Layered Sinusoidal Standing Waves
+    // A. Render 3 Layered Sinusoidal Standing Waves (Monochromatic)
     const waveCount = 3;
     for (let l = 0; l < waveCount; l++) {
       bgCtx.beginPath();
       const baseHeight = h * (0.45 + l * 0.12);
-      const amp = (30 + l * 20) * (1 + audioEnergy * 2.2);
+      const amp = (28 + l * 18) * (1 + audioEnergy * 2.0);
       const freq = 0.0018 + l * 0.0008;
 
       bgCtx.moveTo(0, baseHeight);
       for (let x = 0; x <= w; x += 16) {
-        // Mouse perturbation
         const distToMouse = Math.abs(x - mouseX);
-        const mouseEffect = Math.max(0, 1 - distToMouse / 280) * 24;
+        const mouseEffect = Math.max(0, 1 - distToMouse / 280) * 20;
 
         const y = baseHeight + 
           Math.sin(x * freq + time + l * 1.5) * amp + 
@@ -1237,16 +1342,16 @@
       bgCtx.closePath();
 
       if (l === 0) {
-        bgCtx.fillStyle = 'rgba(99, 102, 241, 0.04)';
+        bgCtx.fillStyle = 'rgba(255, 255, 255, 0.022)';
       } else if (l === 1) {
-        bgCtx.fillStyle = 'rgba(16, 185, 129, 0.03)';
+        bgCtx.fillStyle = 'rgba(255, 255, 255, 0.016)';
       } else {
-        bgCtx.fillStyle = 'rgba(139, 92, 246, 0.025)';
+        bgCtx.fillStyle = 'rgba(255, 255, 255, 0.010)';
       }
       bgCtx.fill();
     }
 
-    // B. Floating Harmonic Particles
+    // B. Floating Subtle Particles
     for (const p of particles) {
       p.x += p.vx;
       p.y += p.vy;
@@ -1257,10 +1362,10 @@
       if (p.y < 0) p.y = h;
       if (p.y > h) p.y = 0;
 
-      const alpha = p.baseAlpha + Math.sin(p.phase) * 0.2 + audioEnergy * 0.3;
+      const alpha = p.baseAlpha + Math.sin(p.phase) * 0.15 + audioEnergy * 0.25;
       bgCtx.beginPath();
       bgCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-      bgCtx.fillStyle = `rgba(255, 255, 255, ${Math.max(0.05, Math.min(0.85, alpha))})`;
+      bgCtx.fillStyle = `rgba(255, 255, 255, ${Math.max(0.04, Math.min(0.65, alpha))})`;
       bgCtx.fill();
     }
 
@@ -1273,7 +1378,7 @@
     mouseY = e.clientY;
   });
 
-  // 2. Web Audio Resonance (Byotōne Somatic Sound Experience)
+  // 2. Web Audio Resonance (432Hz Somatic Experience)
   function ensureAudioContext() {
     if (!audioCtx) {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1292,7 +1397,7 @@
       const gain = audioCtx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
 
       osc.connect(gain);
@@ -1308,7 +1413,6 @@
     const label = document.getElementById('resonanceLabel');
 
     if (isResonanceActive) {
-      // Mute
       if (ambientGain) {
         ambientGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
         setTimeout(() => {
@@ -1319,16 +1423,15 @@
       }
       isResonanceActive = false;
       btn.classList.remove('active');
-      label.innerText = '432Hz RESONANCE: OFF';
+      label.innerText = 'RESONANCE // 432Hz: OFF';
     } else {
-      // Start 432 Hz + 216 Hz organic ambient drone
       ambientOsc1 = audioCtx.createOscillator();
       ambientOsc2 = audioCtx.createOscillator();
       ambientGain = audioCtx.createGain();
       const filter = audioCtx.createBiquadFilter();
 
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(380, audioCtx.currentTime);
+      filter.frequency.setValueAtTime(360, audioCtx.currentTime);
 
       ambientOsc1.type = 'sine';
       ambientOsc1.frequency.setValueAtTime(432, audioCtx.currentTime);
@@ -1337,7 +1440,7 @@
       ambientOsc2.frequency.setValueAtTime(216, audioCtx.currentTime);
 
       ambientGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-      ambientGain.gain.exponentialRampToValueAtTime(0.04, audioCtx.currentTime + 1.2);
+      ambientGain.gain.exponentialRampToValueAtTime(0.035, audioCtx.currentTime + 1.2);
 
       ambientOsc1.connect(filter);
       ambientOsc2.connect(filter);
@@ -1349,30 +1452,30 @@
 
       isResonanceActive = true;
       btn.classList.add('active');
-      label.innerText = '432Hz RESONANCE: ON';
+      label.innerText = 'RESONANCE // 432Hz: ON';
     }
   }
 
   // Motion Pause Toggle (WCAG 2.2.2)
   function toggleMotion() {
     motionActive = !motionActive;
-    const icon = document.getElementById('motionIcon');
+    const iconSvg = document.getElementById('motionIconSvg');
     const label = document.getElementById('motionLabel');
 
     if (motionActive) {
-      icon.innerText = '⏸';
+      iconSvg.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
       label.innerText = 'PAUSE';
       byotoneCanvas.style.opacity = '0.85';
       renderByotoneAtmosphere();
     } else {
-      icon.innerText = '▶';
+      iconSvg.innerHTML = '<path d="M8 5v14l11-7z"/>';
       label.innerText = 'RESUME';
       byotoneCanvas.style.opacity = '0.15';
       cancelAnimationFrame(bgAnimId);
     }
   }
 
-  // Handle visibility changes to conserve battery (Modern Web Guidance)
+  // Handle visibility changes to conserve resources
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       if (bgAnimId) cancelAnimationFrame(bgAnimId);
@@ -1389,11 +1492,11 @@
 
     const aura = document.getElementById('ambientAura');
     aura.style.background = `
-      radial-gradient(circle at 50% 18%, ${color}22 0%, transparent 60%),
-      radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.05) 0%, transparent 55%),
-      radial-gradient(circle at 15% 75%, rgba(139, 92, 246, 0.05) 0%, transparent 55%)
+      radial-gradient(circle at 50% 18%, rgba(255, 255, 255, 0.04) 0%, transparent 60%),
+      radial-gradient(circle at 85% 85%, rgba(255, 255, 255, 0.02) 0%, transparent 55%),
+      radial-gradient(circle at 15% 75%, rgba(255, 255, 255, 0.015) 0%, transparent 55%)
     `;
-    playAcousticFeedback(hz * 50, 0.2, 'triangle');
+    playAcousticFeedback(hz * 50, 0.18, 'triangle');
   }
 
   // Dropzone drag & drop handlers
@@ -1410,14 +1513,14 @@
     e.preventDefault();
     dropzone.classList.remove('dragover');
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      playAcousticFeedback(528, 0.25, 'sine');
+      playAcousticFeedback(528, 0.22, 'sine');
       handleFileUpload(e.dataTransfer.files[0]);
     }
   });
 
   fileInput.addEventListener('change', (e) => {
     if (e.target.files && e.target.files[0]) {
-      playAcousticFeedback(528, 0.25, 'sine');
+      playAcousticFeedback(528, 0.22, 'sine');
       handleFileUpload(e.target.files[0]);
     }
   });
@@ -1444,7 +1547,7 @@
 
       const data = await res.json();
       renderResults(data);
-      playAcousticFeedback(660, 0.35, 'sine');
+      playAcousticFeedback(660, 0.3, 'sine');
     } catch (err) {
       alert('Analysis Error: ' + err.message);
       resetAnalysis();
@@ -1467,7 +1570,7 @@
 
       const data = await res.json();
       renderResults(data);
-      playAcousticFeedback(660, 0.35, 'sine');
+      playAcousticFeedback(660, 0.3, 'sine');
     } catch (err) {
       alert('Error analyzing benchmark sample: ' + err.message);
       resetAnalysis();
@@ -1485,23 +1588,19 @@
     loadingView.style.display = 'none';
     resultSection.style.display = 'flex';
 
-    // 1. Verdict & Badge
+    // 1. Verdict & Badge (Classy typographic, zero emojis)
     const badge = document.getElementById('verdictBadge');
     badge.className = `verdict-badge ${data.verdict}`;
     
-    let verdictIcon = '';
     let verdictTitle = '';
     if (data.verdict === 'HUMAN_RECORDED') {
-      verdictIcon = '✓';
       verdictTitle = 'AUTHENTIC HUMAN SPEECH';
     } else if (data.verdict === 'AI_GENERATED') {
-      verdictIcon = '⚠';
-      verdictTitle = 'AI GENERATED / SYNTHETIC';
+      verdictTitle = 'AI GENERATED // SYNTHETIC';
     } else {
-      verdictIcon = '?';
       verdictTitle = 'INCONCLUSIVE ANALYSIS';
     }
-    badge.innerHTML = `<span>${verdictIcon}</span><span>${verdictTitle}</span>`;
+    badge.innerHTML = `<span class="verdict-dot"></span><span>${verdictTitle}</span>`;
 
     // 2. Confidence & Rationale
     document.getElementById('confidenceVal').innerText = `${(data.confidence_score * 100).toFixed(1)}%`;
@@ -1515,16 +1614,16 @@
 
     if (data.verdict === 'HUMAN_RECORDED') {
       meterFill.style.background = 'linear-gradient(90deg, #10b981, #059669)';
-      meterFill.style.boxShadow = '0 0 18px rgba(16, 185, 129, 0.45)';
+      meterFill.style.boxShadow = '0 0 16px rgba(16, 185, 129, 0.35)';
     } else if (data.verdict === 'AI_GENERATED') {
       meterFill.style.background = 'linear-gradient(90deg, #f43f5e, #e11d48)';
-      meterFill.style.boxShadow = '0 0 18px rgba(244, 63, 94, 0.45)';
+      meterFill.style.boxShadow = '0 0 16px rgba(244, 63, 94, 0.35)';
     } else {
-      meterFill.style.background = 'linear-gradient(90deg, #8b5cf6, #6366f1)';
-      meterFill.style.boxShadow = '0 0 18px rgba(139, 92, 246, 0.45)';
+      meterFill.style.background = 'linear-gradient(90deg, #71717a, #a1a1aa)';
+      meterFill.style.boxShadow = '0 0 16px rgba(255, 255, 255, 0.1)';
     }
 
-    // 4. Forensic Artifacts & Biometric Insights
+    // 4. Forensic Artifacts & Biometric Insights (Clean monospace pills, no emojis)
     const forensicsContainer = document.getElementById('forensicsContainer');
     const forensicsChips = document.getElementById('forensicsChips');
     const forensicsList = document.getElementById('forensicsList');
@@ -1538,27 +1637,27 @@
 
       // Frequency Cliff Chip
       if (f.spectral_cliff_detected) {
-        forensicsChips.innerHTML += `<span class="forensic-pill alert">🧱 Vocoder Cutoff: ${f.cutoff_freq_hz ? f.cutoff_freq_hz.toFixed(0) : '11-13k'} Hz</span>`;
+        forensicsChips.innerHTML += `<span class="forensic-pill alert"><span class="pill-dot"></span>VOCODER CUTOFF: ${f.cutoff_freq_hz ? f.cutoff_freq_hz.toFixed(0) : '11-13k'} Hz</span>`;
       } else if (f.cutoff_freq_hz && f.cutoff_freq_hz < 18000) {
-        forensicsChips.innerHTML += `<span class="forensic-pill clean">✓ Codec Filter (${f.cutoff_freq_hz.toFixed(0)} Hz)</span>`;
+        forensicsChips.innerHTML += `<span class="forensic-pill clean"><span class="pill-dot"></span>CODEC FILTER: ${f.cutoff_freq_hz.toFixed(0)} Hz</span>`;
       } else {
-        forensicsChips.innerHTML += `<span class="forensic-pill clean">✓ Full Spectrum (>20kHz)</span>`;
+        forensicsChips.innerHTML += `<span class="forensic-pill clean"><span class="pill-dot"></span>FULL BANDWIDTH (>20kHz)</span>`;
       }
 
       // Jitter Perturbation Chip
       if (f.jitter_pct < 0.4) {
-        forensicsChips.innerHTML += `<span class="forensic-pill alert">🤖 Jitter: ${f.jitter_pct.toFixed(2)}% (Synthetic Floor)</span>`;
+        forensicsChips.innerHTML += `<span class="forensic-pill alert"><span class="pill-dot"></span>JITTER: ${f.jitter_pct.toFixed(2)}% (SYNTHETIC FLOOR)</span>`;
       } else if (f.jitter_pct > 6.0) {
-        forensicsChips.innerHTML += `<span class="forensic-pill alert">⚡ Jitter: ${f.jitter_pct.toFixed(2)}% (Phase Noise)</span>`;
+        forensicsChips.innerHTML += `<span class="forensic-pill alert"><span class="pill-dot"></span>JITTER: ${f.jitter_pct.toFixed(2)}% (PHASE NOISE)</span>`;
       } else {
-        forensicsChips.innerHTML += `<span class="forensic-pill clean">✓ Jitter: ${f.jitter_pct.toFixed(2)}% (Human Natural)</span>`;
+        forensicsChips.innerHTML += `<span class="forensic-pill clean"><span class="pill-dot"></span>JITTER: ${f.jitter_pct.toFixed(2)}% (ORGANIC VARIANCE)</span>`;
       }
 
       // Pronunciation & Prosody Chip
       if (f.pronunciation_anomaly_score > 0.25) {
-        forensicsChips.innerHTML += `<span class="forensic-pill alert">🗣️ Prosody Anomaly: ${(f.pronunciation_anomaly_score * 100).toFixed(0)}%</span>`;
+        forensicsChips.innerHTML += `<span class="forensic-pill alert"><span class="pill-dot"></span>PROSODY ANOMALY: ${(f.pronunciation_anomaly_score * 100).toFixed(0)}%</span>`;
       } else {
-        forensicsChips.innerHTML += `<span class="forensic-pill clean">✓ Natural Human Cadence</span>`;
+        forensicsChips.innerHTML += `<span class="forensic-pill clean"><span class="pill-dot"></span>NATURAL CADENCE</span>`;
       }
 
       // Detailed Artifact Descriptions
@@ -1586,14 +1685,14 @@
       data.segment_predictions.forEach((seg) => {
         const segCard = document.createElement('div');
         segCard.className = 'segment-card';
-        const color = seg.verdict === 'HUMAN_RECORDED' ? 'var(--emerald)' : (seg.verdict === 'AI_GENERATED' ? 'var(--coral)' : 'var(--violet)');
+        const color = seg.verdict === 'HUMAN_RECORDED' ? 'var(--emerald)' : (seg.verdict === 'AI_GENERATED' ? 'var(--coral)' : 'var(--text-muted)');
         segCard.innerHTML = `
           <div class="segment-card-header">
             <span>#${seg.segment_index + 1} (${seg.start_sec.toFixed(1)}s - ${seg.end_sec.toFixed(1)}s)</span>
             <span style="color:${color}">${seg.verdict === 'HUMAN_RECORDED' ? 'Human' : (seg.verdict === 'AI_GENERATED' ? 'AI' : 'Uncertain')}</span>
           </div>
           <div class="segment-prob" style="color:${color}">
-            ${(seg.synthetic_probability * 100).toFixed(1)}% AI Prob
+            ${(seg.synthetic_probability * 100).toFixed(1)}% AI
           </div>
         `;
         segCard.onclick = () => {
@@ -1703,9 +1802,9 @@
       const y = (h - barHeight) / 2;
 
       if (normI <= progress) {
-        waveCtx.fillStyle = '#f4f4f7';
+        waveCtx.fillStyle = '#f4f4f5';
       } else {
-        waveCtx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        waveCtx.fillStyle = 'rgba(255, 255, 255, 0.14)';
       }
       waveCtx.beginPath();
       waveCtx.roundRect(x, y, barWidth, barHeight, 2);
@@ -1729,13 +1828,13 @@
 
   function toggleTelemetry() {
     const body = document.getElementById('telemetryBody');
-    const arrow = document.getElementById('telemetryArrow');
+    const actionText = document.getElementById('telemetryActionText');
     if (body.style.display === 'block') {
       body.style.display = 'none';
-      arrow.innerText = '▼ Expand';
+      actionText.innerText = '[+] EXPAND';
     } else {
       body.style.display = 'block';
-      arrow.innerText = '▲ Collapse';
+      actionText.innerText = '[—] COLLAPSE';
     }
   }
 
