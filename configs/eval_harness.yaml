@@ -1,0 +1,30 @@
+# AudioTruth - Evaluation Harness Configuration
+version: "1.0.0"
+seed: 42
+
+manifest_path: "data/manifests/held_out_benchmark_manifest.csv"
+results_dir: "results"
+
+operating_thresholds:
+  fixed_threshold: 0.50
+  low_threshold_human: 0.35
+  high_threshold_ai: 0.65
+  inconclusive_policy: "strict_abstention"
+
+metric_parameters:
+  min_dcf:
+    p_target: 0.05
+    c_miss: 1.0
+    c_fa: 1.0
+  ece_bins: 10
+
+leakage_probe:
+  max_allowed_auc: 0.62
+  cv_folds: 5
+  random_state: 42
+
+breakdown_dimensions:
+  - language
+  - channel
+  - bg_music
+  - generator
