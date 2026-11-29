@@ -52,6 +52,9 @@ class ForensicReport(BaseModel):
     shimmer_pct: float = Field(default=3.0, description="Cycle-to-cycle vocal amplitude shimmer percentage")
     hnr_db: float = Field(default=15.0, description="Harmonics-to-Noise Ratio in dB")
     pronunciation_anomaly_score: float = Field(default=0.0, description="Phonetic / prosodic cadence and stress irregularity score (0.0 to 1.0)")
+    bicoherence_score: Optional[float] = Field(default=None, description="Higher-order spectral bispectrum phase coupling metric (AlBadawy et al., IEEE)")
+    spectral_slope_db_per_octave: Optional[float] = Field(default=None, description="High-frequency spectral decay rate in dB/octave (Frank & Schonherr, NeurIPS)")
+    lfcc_ripple_score: Optional[float] = Field(default=None, description="Linear-frequency cepstral vocoder deconvolution ripple metric")
     detected_artifacts: list[str] = Field(default_factory=list, description="List of explainable forensic artifacts identified")
 
 

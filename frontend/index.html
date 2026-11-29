@@ -1312,6 +1312,18 @@
             <div class="telemetry-item-val" id="telemetryProsody">--</div>
           </div>
           <div class="telemetry-item">
+            <div class="telemetry-item-label">HOS Bicoherence (Phase)</div>
+            <div class="telemetry-item-val" id="telemetryBicoherence">--</div>
+          </div>
+          <div class="telemetry-item">
+            <div class="telemetry-item-label">Spectral Slope (Decay)</div>
+            <div class="telemetry-item-val" id="telemetrySlope">-- dB/oct</div>
+          </div>
+          <div class="telemetry-item">
+            <div class="telemetry-item-label">LFCC Vocoder Ripple</div>
+            <div class="telemetry-item-val" id="telemetryLfcc">--</div>
+          </div>
+          <div class="telemetry-item">
             <div class="telemetry-item-label">Model Engine</div>
             <div class="telemetry-item-val" id="telemetryModel">--</div>
           </div>
@@ -1753,6 +1765,27 @@
         forensicsChips.innerHTML += `<span class="forensic-pill clean"><span class="pill-dot"></span>NATURAL CADENCE</span>`;
       }
 
+      // HOS Bispectral Phase Coupling Chip (AlBadawy et al., IEEE)
+      if (f.bicoherence_score !== null && f.bicoherence_score !== undefined) {
+        if (f.bicoherence_score < 0.008) {
+          forensicsChips.innerHTML += `<span class="forensic-pill alert"><span class="pill-dot"></span>HOS PHASE: ${f.bicoherence_score.toFixed(4)} (DECOUPLED)</span>`;
+        } else {
+          forensicsChips.innerHTML += `<span class="forensic-pill clean"><span class="pill-dot"></span>HOS PHASE: ${f.bicoherence_score.toFixed(4)} (COUPLED)</span>`;
+        }
+      }
+
+      // Physical Lip-Radiation Spectral Decay Slope Chip (NeurIPS)
+      if (f.spectral_slope_db_per_octave !== null && f.spectral_slope_db_per_octave !== undefined) {
+        const s = f.spectral_slope_db_per_octave;
+        if (s > -3.5) {
+          forensicsChips.innerHTML += `<span class="forensic-pill alert"><span class="pill-dot"></span>SLOPE: ${s.toFixed(1)} dB/oct (PLATEAU)</span>`;
+        } else if (s < -10.5) {
+          forensicsChips.innerHTML += `<span class="forensic-pill alert"><span class="pill-dot"></span>SLOPE: ${s.toFixed(1)} dB/oct (STEEP CUTOFF)</span>`;
+        } else {
+          forensicsChips.innerHTML += `<span class="forensic-pill clean"><span class="pill-dot"></span>SLOPE: ${s.toFixed(1)} dB/oct (HUMAN DECAY)</span>`;
+        }
+      }
+
       // Detailed Artifact Descriptions
       if (f.detected_artifacts && f.detected_artifacts.length > 0) {
         f.detected_artifacts.forEach((art) => {
@@ -1811,6 +1844,9 @@
       document.getElementById('telemetryShimmer').innerText = `${data.forensics.shimmer_pct.toFixed(2)} %`;
       document.getElementById('telemetryHnr').innerText = `${data.forensics.hnr_db.toFixed(1)} dB`;
       document.getElementById('telemetryProsody').innerText = `${(data.forensics.pronunciation_anomaly_score * 100).toFixed(1)} %`;
+      document.getElementById('telemetryBicoherence').innerText = data.forensics.bicoherence_score !== null && data.forensics.bicoherence_score !== undefined ? data.forensics.bicoherence_score.toFixed(4) : '--';
+      document.getElementById('telemetrySlope').innerText = data.forensics.spectral_slope_db_per_octave !== null && data.forensics.spectral_slope_db_per_octave !== undefined ? `${data.forensics.spectral_slope_db_per_octave.toFixed(1)} dB/oct` : '-- dB/oct';
+      document.getElementById('telemetryLfcc').innerText = data.forensics.lfcc_ripple_score !== null && data.forensics.lfcc_ripple_score !== undefined ? data.forensics.lfcc_ripple_score.toFixed(4) : '--';
     }
 
     drawWaveform();

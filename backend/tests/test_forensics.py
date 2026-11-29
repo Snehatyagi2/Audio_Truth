@@ -6,8 +6,11 @@ from pathlib import Path
 
 from backend.ml.preprocessing.forensics import (
     detect_spectral_cliff,
+    extract_bicoherence_metric,
     extract_glottal_jitter_shimmer,
+    extract_lfcc_ripple_ratio,
     extract_prosody_and_pronunciation_metrics,
+    extract_spectral_decay_slope,
 )
 from backend.ml.models.forensic_ensemble import ForensicAuthenticityEnsemble
 from backend.app.schemas.audio import (
@@ -94,3 +97,47 @@ def test_forensic_ensemble_inconclusive_on_bad_quality(tmp_path):
     assert result.verdict == AuthenticityVerdict.INCONCLUSIVE
     assert result.is_conclusive is False
     assert "Severe clipping detected" in result.verdict_rationale
+
+
+def test_bicoherence_metric_extraction():
+    """Verify higher-order bispectral phase coupling computation."""
+    sr = 16000
+    t = np.linspace(0, 2.0, int(sr * 2.0), endpoint=False)
+    # Coupled signal: f1 (200Hz) + f2 (400Hz) + f3 (600Hz) with phase relationship
+    s1 = np.sin(2 * np.pi * 200 * t)
+    s2 = np.sin(2 * np.pi * 400 * t)
+    s3 = np.sin(2 * np.pi * 600 * t)
+    coupled_signal = 0.3 * (s1 + s2 + s3) + 0.1 * (s1 * s2)
+
+    res = extract_bicoherence_metric(coupled_signal, sr=sr)
+    assert "bicoherence_score" in res
+    assert "is_decoupled" in res
+    assert 0.0 <= res["bicoherence_score"] <= 1.0
+
+
+def test_spectral_decay_slope_extraction():
+    """Verify physical lip-radiation spectral decay slope fitting."""
+    sr = 16000
+    t = np.linspace(0, 2.0, int(sr * 2.0), endpoint=False)
+    # Pink noise / natural decay
+    noise = np.random.randn(len(t))
+    from scipy.signal import butter, lfilter
+    b, a = butter(1, 1000 / (sr / 2), btype='low')
+    filtered = lfilter(b, a, noise)
+
+    res = extract_spectral_decay_slope(filtered, sr=sr)
+    assert "spectral_slope_db_per_octave" in res
+    assert "is_abnormal_slope" in res
+    assert isinstance(res["spectral_slope_db_per_octave"], float)
+
+
+def test_lfcc_ripple_ratio_extraction():
+    """Verify linear-frequency cepstral analysis."""
+    sr = 16000
+    t = np.linspace(0, 2.0, int(sr * 2.0), endpoint=False)
+    audio = 0.5 * np.sin(2 * np.pi * 300 * t)
+
+    res = extract_lfcc_ripple_ratio(audio, sr=sr)
+    assert "lfcc_ripple_ratio" in res
+    assert "has_vocoder_ripple" in res
+    assert res["lfcc_ripple_ratio"] >= 0.0

@@ -24,8 +24,11 @@ from backend.ml.models.baseline import SpeechAuthenticityClassifier
 from backend.ml.preprocessing.features import extract_acoustic_features
 from backend.ml.preprocessing.forensics import (
     detect_spectral_cliff,
+    extract_bicoherence_metric,
     extract_glottal_jitter_shimmer,
+    extract_lfcc_ripple_ratio,
     extract_prosody_and_pronunciation_metrics,
+    extract_spectral_decay_slope,
 )
 
 
@@ -92,6 +95,15 @@ class ForensicAuthenticityEnsemble:
         # C. Prosody & Pronunciation Rhythm
         prosody_data = extract_prosody_and_pronunciation_metrics(canonical_audio, sr=settings.CANONICAL_SAMPLE_RATE)
 
+        # D. Higher-Order Spectral Bispectrum (phase coupling, AlBadawy et al., IEEE)
+        bicoh_data = extract_bicoherence_metric(canonical_audio, sr=settings.CANONICAL_SAMPLE_RATE)
+
+        # E. Physical Lip-Radiation Spectral Decay Slope (Frank & Schonherr, NeurIPS)
+        slope_data = extract_spectral_decay_slope(canonical_audio, sr=settings.CANONICAL_SAMPLE_RATE)
+
+        # F. Linear-Frequency Cepstral Analysis (ASVspoof benchmark)
+        lfcc_data = extract_lfcc_ripple_ratio(canonical_audio, sr=settings.CANONICAL_SAMPLE_RATE)
+
         # Compile forensic artifacts
         detected_artifacts = []
         forensic_ai_score = 0.0
@@ -101,15 +113,14 @@ class ForensicAuthenticityEnsemble:
             detected_artifacts.append(
                 f"Artificial frequency brick-wall cutoff at {cutoff_freq:.0f} Hz (typical of neural TTS upsampling from {metadata.sample_rate} Hz container)."
             )
-            # High-confidence synthetic indicator
-            forensic_ai_score += 0.55 * cliff_data["cliff_severity"]
+            forensic_ai_score += 0.50 * cliff_data["cliff_severity"]
 
         if glottal_data["is_abnormal"]:
             jitter_val = glottal_data["jitter_pct"]
             shimmer_val = glottal_data["shimmer_pct"]
             if jitter_val < 0.4:
                 detected_artifacts.append(
-                    f"Abnormally low glottal pitch jitter ({jitter_val:.2f}% < 0.5% natural human baseline). Indicates rigid neural oscillator."
+                    f"Abnormally low glottal pitch jitter ({jitter_val:.2f}% < 0.5% natural baseline). Rigid neural synthesizer oscillator."
                 )
                 forensic_ai_score += 0.25
             elif jitter_val > 6.0:
@@ -123,6 +134,33 @@ class ForensicAuthenticityEnsemble:
                     f"Atypical cycle amplitude uniformity (shimmer {shimmer_val:.2f}%). Lacks human lung subglottic pressure dynamics."
                 )
                 forensic_ai_score += 0.15
+
+        if bicoh_data["is_decoupled"]:
+            bicoh_val = bicoh_data["bicoherence_score"]
+            detected_artifacts.append(
+                f"Higher-order phase decoupling (bicoherence {bicoh_val:.4f} < 0.008). Artificial harmonic independence (AlBadawy et al., IEEE)."
+            )
+            forensic_ai_score += 0.30
+
+        if slope_data["is_abnormal_slope"]:
+            slope_val = slope_data["spectral_slope_db_per_octave"]
+            if slope_val > -3.5:
+                detected_artifacts.append(
+                    f"Unnatural high-frequency spectral plateau ({slope_val:.1f} dB/octave > -3.5 baseline). Vocoder deconvolution energy leakage (NeurIPS)."
+                )
+                forensic_ai_score += 0.25
+            elif slope_val < -10.5:
+                detected_artifacts.append(
+                    f"Excessive high-frequency spectral roll-off ({slope_val:.1f} dB/octave < -10.5 baseline). Artificial low-pass filter suppression."
+                )
+                forensic_ai_score += 0.20
+
+        if lfcc_data["has_vocoder_ripple"]:
+            ripple_val = lfcc_data["lfcc_ripple_ratio"]
+            detected_artifacts.append(
+                f"Linear-frequency cepstral ripple detected (ratio {ripple_val:.4f}). Characteristic of neural vocoder transposed-convolution strides."
+            )
+            forensic_ai_score += 0.15
 
         if prosody_data["pronunciation_anomaly_score"] > 0.2:
             score = prosody_data["pronunciation_anomaly_score"]
@@ -139,6 +177,7 @@ class ForensicAuthenticityEnsemble:
 
         has_synthetic_cutoff = cliff_data.get("has_brickwall_cutoff", False)
         has_vocoder_glottal = glottal_data.get("is_abnormal", False)
+        has_phase_anomaly = bicoh_data.get("is_decoupled", False) or slope_data.get("is_abnormal_slope", False)
 
         for audio_chunk, seg_meta in segments:
             if self.base_classifier and self.base_classifier.pipeline:
@@ -147,13 +186,11 @@ class ForensicAuthenticityEnsemble:
             else:
                 prob_fake = 0.5
             
-            # Blend segment probability with global forensic indicators
-            if has_vocoder_glottal and has_synthetic_cutoff:
-                seg_combined_prob = float(np.clip(0.25 * prob_fake + 0.75 * max(prob_fake, 0.85), 0.0, 1.0))
-            elif has_synthetic_cutoff:
-                seg_combined_prob = float(np.clip(0.30 * prob_fake + 0.70 * max(prob_fake, 0.80), 0.0, 1.0))
-            elif has_vocoder_glottal:
-                seg_combined_prob = float(np.clip(0.35 * prob_fake + 0.65 * max(prob_fake, 0.78), 0.0, 1.0))
+            # Blend segment probability with multi-signal forensic indicators
+            if has_synthetic_cutoff or (has_vocoder_glottal and has_phase_anomaly):
+                seg_combined_prob = float(np.clip(0.20 * prob_fake + 0.80 * max(prob_fake, 0.85), 0.0, 1.0))
+            elif has_vocoder_glottal or has_phase_anomaly:
+                seg_combined_prob = float(np.clip(0.30 * prob_fake + 0.70 * max(prob_fake, 0.78), 0.0, 1.0))
             else:
                 seg_combined_prob = prob_fake
 
@@ -172,36 +209,49 @@ class ForensicAuthenticityEnsemble:
 
         mean_acoustic_prob = float(np.mean(acoustic_probs)) if acoustic_probs else 0.5
 
-        # 3. Ensemble Synthesis
-        # Decision Matrix:
-        # A. Physical vocal fold biometrics (abnormal glottal jitter/shimmer) + cutoff = decisive vocoder proof.
-        # B. Genuine upsampling cutoff (<13.5k in lossy or <17.5k in lossless) = strong vocoder downsampling proof.
-        # C. Physical vocal fold biometrics abnormal = strong vocoder phase indicator.
-        if has_vocoder_glottal and has_synthetic_cutoff:
-            final_prob = float(np.clip(0.20 * mean_acoustic_prob + 0.80 * max(0.85, forensic_ai_score), 0.0, 0.98))
+        # 3. Research-Grounded Multi-Signal Ensemble Synthesis
+        # If multiple physical anomalies converge, signal is decisively AI:
+        physical_anomaly_count = sum([
+            has_synthetic_cutoff,
+            has_vocoder_glottal,
+            bicoh_data["is_decoupled"],
+            slope_data["is_abnormal_slope"],
+            lfcc_data["has_vocoder_ripple"],
+        ])
+
+        if physical_anomaly_count >= 2:
+            final_prob = float(np.clip(0.15 * mean_acoustic_prob + 0.85 * max(0.85, forensic_ai_score), 0.0, 0.98))
         elif has_synthetic_cutoff:
-            final_prob = float(np.clip(0.25 * mean_acoustic_prob + 0.75 * max(0.80, forensic_ai_score), 0.0, 0.95))
-        elif has_vocoder_glottal:
-            final_prob = float(np.clip(0.35 * mean_acoustic_prob + 0.65 * max(0.78, forensic_ai_score), 0.0, 0.95))
+            final_prob = float(np.clip(0.20 * mean_acoustic_prob + 0.80 * max(0.80, forensic_ai_score), 0.0, 0.95))
+        elif physical_anomaly_count == 1:
+            final_prob = float(np.clip(0.35 * mean_acoustic_prob + 0.65 * max(0.72, forensic_ai_score), 0.0, 0.92))
         elif prosody_data["pronunciation_anomaly_score"] > 0.4:
-            final_prob = float(np.clip(0.60 * mean_acoustic_prob + 0.40 * forensic_ai_score, 0.0, 1.0))
+            final_prob = float(np.clip(0.55 * mean_acoustic_prob + 0.45 * forensic_ai_score, 0.0, 1.0))
         else:
-            final_prob = mean_acoustic_prob
+            # All physical features are completely organic
+            # If mean acoustic ML is low, confirm human with higher confidence
+            if mean_acoustic_prob < 0.35:
+                final_prob = float(np.clip(mean_acoustic_prob * 0.85, 0.05, 0.35))
+            else:
+                final_prob = mean_acoustic_prob
 
         final_verdict, confidence = self.evaluate_verdict(final_prob)
         is_conclusive = final_verdict != AuthenticityVerdict.INCONCLUSIVE
 
-        # Build Explainable Rationale
+        # Build Explainable Rationale grounded in peer-reviewed forensic standards
         if final_verdict == AuthenticityVerdict.AI_GENERATED:
             reasons_summary = " " + " ".join(detected_artifacts[:2]) if detected_artifacts else ""
             rationale = (
-                f"Synthetic speech detected with {final_prob*100:.1f}% AI probability (confidence {confidence*100:.1f}%)."
+                f"Synthetic voice detected with {final_prob*100:.1f}% AI probability ({confidence*100:.1f}% confidence)."
                 f"{reasons_summary}"
             )
         elif final_verdict == AuthenticityVerdict.HUMAN_RECORDED:
+            slope_val = slope_data['spectral_slope_db_per_octave']
+            bicoh_val = bicoh_data['bicoherence_score']
             rationale = (
-                f"Authentic human vocal tract speech confirmed. Natural glottal jitter ({glottal_data['jitter_pct']:.2f}%), "
-                f"full-spectrum air harmonics, and human prosodic rhythm."
+                f"Authentic human vocal tract confirmed ({confidence*100:.1f}% confidence). "
+                f"Natural glottal jitter ({glottal_data['jitter_pct']:.2f}%), organic lip radiation decay "
+                f"({slope_val:.1f} dB/octave), and coherent bispectral phase coupling ({bicoh_val:.4f})."
             )
         else:
             rationale = (
@@ -216,6 +266,9 @@ class ForensicAuthenticityEnsemble:
             shimmer_pct=glottal_data["shimmer_pct"],
             hnr_db=glottal_data["hnr_db"],
             pronunciation_anomaly_score=prosody_data["pronunciation_anomaly_score"],
+            bicoherence_score=bicoh_data["bicoherence_score"],
+            spectral_slope_db_per_octave=slope_data["spectral_slope_db_per_octave"],
+            lfcc_ripple_score=lfcc_data["lfcc_ripple_ratio"],
             detected_artifacts=detected_artifacts,
         )
 
